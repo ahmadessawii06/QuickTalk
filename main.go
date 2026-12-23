@@ -145,7 +145,7 @@ func updateCount() {
 	if ww < px(410) {
 		countText = fmt.Sprintf("Characters: %d", utf8.RuneCountInString(t))
 	}
-	r := rc{int32(px(151)), int32(hh - px(34)), int32(ww - px(12)), int32(hh - px(4))}
+	r := rc{int32(px(12)), int32(hh - px(34)), int32(ww - px(151)), int32(hh - px(4))}
 	U("InvalidateRect", h, P(unsafe.Pointer(&r)), 0)
 }
 func copyAll() {
@@ -275,9 +275,9 @@ func proc(a, m, w, l uintptr) uintptr {
 			rounded(dc, rc{1, 1, r.R - 1, r.B - 1}, bg, px(22))
 			// Inset writing surface, green brand marker, and quiet footer.
 			rounded(dc, rc{int32(px(9)), int32(px(39)), r.R - int32(px(9)), r.B - int32(px(38))}, fieldBrush, px(12))
-			rounded(dc, rc{r.R - int32(px(19)), int32(px(13)), r.R - int32(px(15)), int32(px(29))}, accentBrush, px(4))
-			drawText(dc, "احكي", rc{int32(px(132)), int32(px(3)), r.R - int32(px(26)), int32(px(36))}, titleFont, accent, 0x20026|0x8000)
-			drawText(dc, countText, rc{int32(px(151)), r.B - int32(px(34)), r.R - int32(px(15)), r.B - int32(px(5))}, smallFont, muted, 0x20026|0x8000)
+			rounded(dc, rc{int32(px(15)), int32(px(13)), int32(px(19)), int32(px(29))}, accentBrush, px(4))
+			drawText(dc, appName, rc{int32(px(26)), int32(px(3)), r.R - int32(px(132)), int32(px(36))}, titleFont, accent, 0x24|0x8000)
+			drawText(dc, countText, rc{int32(px(15)), r.B - int32(px(34)), r.R - int32(px(151)), r.B - int32(px(5))}, smallFont, muted, 0x24|0x8000)
 		}
 		U("EndPaint", a, P(unsafe.Pointer(&ps)))
 		return 0
@@ -308,10 +308,10 @@ func proc(a, m, w, l uintptr) uintptr {
 	case 0x84: // Empty header/footer space can be dragged.
 		p := pt{int32(int16(l & 0xffff)), int32(int16((l >> 16) & 0xffff))}
 		U("ScreenToClient", a, P(unsafe.Pointer(&p)))
-		if p.Y < int32(px(38)) && p.X >= int32(px(128)) {
+		if p.Y < int32(px(38)) && p.X < int32(ww-px(128)) {
 			return 2
 		}
-		if p.Y >= int32(hh-px(36)) && p.X >= int32(px(150)) {
+		if p.Y >= int32(hh-px(36)) && p.X < int32(ww-px(150)) {
 			return 2
 		}
 		return 1
@@ -1016,11 +1016,11 @@ func layoutMain() {
 	move := func(c uintptr, x, y, w, ht int) {
 		U("MoveWindow", c, uintptr(x), uintptr(y), uintptr(w), uintptr(ht), 1)
 	}
-	move(settingsButton, px(54), px(6), px(72), px(28))
-	move(hideButton, px(8), px(6), px(42), px(28))
-	move(copyButton, px(102), hh-px(32), px(44), px(25))
-	move(clearButton, px(56), hh-px(32), px(44), px(25))
-	move(pinButton, px(10), hh-px(32), px(44), px(25))
+	move(settingsButton, ww-px(126), px(6), px(72), px(28))
+	move(hideButton, ww-px(50), px(6), px(42), px(28))
+	move(copyButton, ww-px(146), hh-px(32), px(44), px(25))
+	move(clearButton, ww-px(100), hh-px(32), px(44), px(25))
+	move(pinButton, ww-px(54), hh-px(32), px(44), px(25))
 }
 func rounded(dc uintptr, r rc, brush uintptr, radius int) {
 	oldBrush := G("SelectObject", dc, brush)
