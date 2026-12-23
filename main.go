@@ -65,7 +65,9 @@ type paint struct {
 var h, e, old, bg, edge, fieldBrush, buttonBrush, accentBrush uintptr
 var titleFont, smallFont uintptr
 var copyButton, clearButton, pinButton, hideButton uintptr
-var countText = "الحروف: 0"
+var countText = ""
+
+const appName = "QuickTalk"
 
 const accent = 0x44ff44      // COLORREF: #44FF44
 const surface = 0x151a14     // RGB #141A15
@@ -114,7 +116,7 @@ func conceal() {
 	if hot {
 		U("ShowWindow", h, 0)
 	} else {
-		alert(h, "اختار اختصار متاح من الإعدادات قبل ما تخفي النافذة.", 0x30)
+		alert(h, "Choose an available shortcut in Settings before hiding the window.", 0x30)
 	}
 }
 func reset() {
@@ -136,12 +138,12 @@ func editorText() string {
 }
 func updateCount() {
 	t := editorText()
-	countText = fmt.Sprintf("الحروف: %d  ·  الكلمات: %d", utf8.RuneCountInString(t), len(strings.Fields(t)))
+	countText = fmt.Sprintf("Characters: %d  ·  Words: %d", utf8.RuneCountInString(t), len(strings.Fields(t)))
 	if hot && ww >= px(590) {
-		countText += "   |   إظهار وإخفاء: " + shortcutName(activeMod, activeVK)
+		countText += "   |   Show or hide: " + shortcutName(activeMod, activeVK)
 	}
 	if ww < px(410) {
-		countText = fmt.Sprintf("الحروف: %d", utf8.RuneCountInString(t))
+		countText = fmt.Sprintf("Characters: %d", utf8.RuneCountInString(t))
 	}
 	r := rc{int32(px(151)), int32(hh - px(34)), int32(ww - px(12)), int32(hh - px(4))}
 	U("InvalidateRect", h, P(unsafe.Pointer(&r)), 0)
@@ -167,7 +169,7 @@ func togglePin() {
 	U("SetWindowPos", h, z, 0, 0, 0, 0, 3|0x10)
 	U("InvalidateRect", pinButton, 0, 1)
 	if err := saveConfig(); err != nil {
-		alert(h, "تعذّر حفظ الإعدادات.", 0x30)
+		alert(h, "Your settings couldn't be saved.", 0x30)
 	}
 	U("SetFocus", e)
 }
@@ -238,7 +240,7 @@ func editProc(a, m, w, l uintptr) uintptr {
 				apply()
 				cfg.Font = size
 				if err := saveConfig(); err != nil {
-					alert(h, "تعذّر حفظ الإعدادات.", 0x30)
+					alert(h, "Your settings couldn't be saved.", 0x30)
 				}
 				return 0
 			}
@@ -371,7 +373,7 @@ func main() {
 	if mutex != 0 {
 		defer call(k, "CloseHandle", mutex)
 		if err == syscall.Errno(183) {
-			U("MessageBoxW", 0, S("برنامج احكي مفتوح بالفعل. استخدم الاختصار أو سكّر النافذة المفتوحة."), S("احكي"), 0x40|0x180000)
+			U("MessageBoxW", 0, S("QuickTalk is already running. Use your shortcut to show it."), S(appName), 0x40)
 			return
 		}
 	}
@@ -416,7 +418,7 @@ func main() {
 		sh = int(U("GetSystemMetrics", 1))
 	}
 	ww, hh = windowSize(sw, sh)
-	h = U("CreateWindowExW", 0x8|0x80, name, S("احكي"), 0x80000000|0x02000000, uintptr(int(work.L)+(sw-ww)/2), uintptr(int(work.T)+(sh-hh)/2), uintptr(ww), uintptr(hh), 0, 0, inst, 0)
+	h = U("CreateWindowExW", 0x8|0x80, name, S(appName), 0x80000000|0x02000000, uintptr(int(work.L)+(sw-ww)/2), uintptr(int(work.T)+(sh-hh)/2), uintptr(ww), uintptr(hh), 0, 0, inst, 0)
 	if h == 0 {
 		return
 	}
@@ -429,7 +431,7 @@ func main() {
 	// Load Windows' Unicode Rich Edit engine for mixed Arabic/English.
 	rich, err := syscall.LoadDLL("Msftedit.dll")
 	if err != nil {
-		U("MessageBoxW", h, S("تعذّر تحميل محرر النصوص في ويندوز."), S("احكي"), 0x10|0x180000)
+		U("MessageBoxW", h, S("The Windows text editor component couldn't be loaded."), S(appName), 0x10)
 		U("DestroyWindow", h)
 		return
 	}
@@ -443,7 +445,7 @@ func main() {
 	}
 	old = U("SetWindowLongPtrW", e, neg(4), syscall.NewCallback(editProc))
 	if old == 0 {
-		U("MessageBoxW", h, S("تعذّر تشغيل محرر النصوص."), S("احكي"), 0x10|0x180000)
+		U("MessageBoxW", h, S("The text editor couldn't be started."), S(appName), 0x10)
 		U("DestroyWindow", h)
 		return
 	}
@@ -459,19 +461,19 @@ func main() {
 	apply()
 	U("SendMessageW", e, 0x435, 0, 100000) // EM_EXLIMITTEXT
 
-	settingsButton = child(h, "BUTTON", "الإعدادات", 0x10000|0xb, 0, 0, 72, 28, idSettings)
-	hideButton = child(h, "BUTTON", "إخفاء", 0x10000|0xb, 0, 0, 48, 28, idHide)
-	copyButton = child(h, "BUTTON", "نسخ", 0x10000|0xb, 0, 0, 44, 26, idCopy)
-	clearButton = child(h, "BUTTON", "مسح", 0x10000|0xb, 0, 0, 44, 26, idClear)
-	pinButton = child(h, "BUTTON", "تثبيت", 0x10000|0xb, 0, 0, 44, 26, idPin)
+	settingsButton = child(h, "BUTTON", "Settings", 0x10000|0xb, 0, 0, 72, 28, idSettings)
+	hideButton = child(h, "BUTTON", "Hide", 0x10000|0xb, 0, 0, 48, 28, idHide)
+	copyButton = child(h, "BUTTON", "Copy", 0x10000|0xb, 0, 0, 44, 26, idCopy)
+	clearButton = child(h, "BUTTON", "Clear", 0x10000|0xb, 0, 0, 44, 26, idClear)
+	pinButton = child(h, "BUTTON", "Pin", 0x10000|0xb, 0, 0, 44, 26, idPin)
 	layoutMain()
 	U("SendMessageW", e, 0x445, 0, 1) // EM_SETEVENTMASK: ENM_CHANGE
 	updateCount()
 	if !registerShortcut(cfg.Mod, cfg.VK) {
 		if registerShortcut(0, 0x77) || registerShortcut(0, 0x78) {
-			alert(h, "الاختصار المحفوظ غير متاح. رح نستخدم "+shortcutName(activeMod, activeVK)+" مؤقتًا. بتقدر تغيّره من الإعدادات.", 0x30)
+			alert(h, "Your saved shortcut is unavailable. QuickTalk will use "+shortcutName(activeMod, activeVK)+" for now. You can change it in Settings.", 0x30)
 		} else {
-			alert(h, "ما في اختصار متاح. رح تظل النافذة ظاهرة لحد ما تختار اختصار من الإعدادات.", 0x30)
+			alert(h, "No shortcut is available. The window will stay visible until you choose one in Settings.", 0x30)
 		}
 	}
 	updateCount()
@@ -557,7 +559,7 @@ func saveConfig() error {
 	return os.WriteFile(path, b, 0600)
 }
 func alert(owner uintptr, msg string, flags uintptr) {
-	U("MessageBoxW", owner, S(msg), S("احكي"), flags|0x180000)
+	U("MessageBoxW", owner, S(msg), S(appName), flags)
 }
 
 // Windows global shortcuts use one main virtual key and optional modifiers.
@@ -580,9 +582,9 @@ func keyLabel(v uintptr) string {
 		return string(rune(v))
 	}
 	if v >= 0x60 && v <= 0x69 {
-		return fmt.Sprintf("رقمي %d", v-0x60)
+		return fmt.Sprintf("Num %d", v-0x60)
 	}
-	names := map[uintptr]string{4: "ماوس 3 (وسط)", 5: "ماوس 4 (رجوع)", 6: "ماوس 5 (تقدّم)", 8: "حذف للخلف", 9: "Tab", 13: "Enter", 19: "إيقاف مؤقت", 20: "تثبيت الأحرف الكبيرة", 27: "Esc", 32: "مسافة", 33: "صفحة لأعلى", 34: "صفحة لأسفل", 35: "نهاية", 36: "بداية", 37: "يسار", 38: "أعلى", 39: "يمين", 40: "أسفل", 44: "التقاط الشاشة", 45: "إدراج", 46: "حذف", 0x6a: "رقمي *", 0x6b: "رقمي +", 0x6d: "رقمي -", 0x6e: "رقمي .", 0x6f: "رقمي /", 0x90: "قفل الأرقام", 0x91: "قفل التمرير"}
+	names := map[uintptr]string{4: "Middle mouse", 5: "Mouse back", 6: "Mouse forward", 8: "Backspace", 9: "Tab", 13: "Enter", 19: "Pause", 20: "Caps Lock", 27: "Esc", 32: "Space", 33: "Page Up", 34: "Page Down", 35: "End", 36: "Home", 37: "Left", 38: "Up", 39: "Right", 40: "Down", 44: "Print Screen", 45: "Insert", 46: "Delete", 0x6a: "Num *", 0x6b: "Num +", 0x6d: "Num -", 0x6e: "Num .", 0x6f: "Num /", 0x90: "Num Lock", 0x91: "Scroll Lock"}
 	if name, ok := names[v]; ok {
 		return name
 	}
@@ -597,7 +599,7 @@ func keyLabel(v uintptr) string {
 			return syscall.UTF16ToString(buf[:])
 		}
 	}
-	return fmt.Sprintf("زر 0x%02X", v)
+	return fmt.Sprintf("Key 0x%02X", v)
 }
 func shortcutName(mod, vk uintptr) string {
 	s := ""
