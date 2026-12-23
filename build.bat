@@ -1,17 +1,16 @@
 @echo off
-chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 set GOOS=windows
 set GOARCH=amd64
 set CGO_ENABLED=0
-go build -trimpath -ldflags "-s -w -H windowsgui" -o "احكي.exe" .
+go build -trimpath -ldflags "-s -w -H windowsgui" -o "QuickTalk.exe" .
 if errorlevel 1 (
-  echo تعذّر بناء البرنامج. تأكد من تثبيت Go 1.21 أو أحدث.
-  echo اضغط أي زر للمتابعة...
+  echo Build failed. Make sure Go 1.21 or later is installed.
+  echo Press any key to continue...
   pause >nul
   exit /b 1
 )
-echo تم إنشاء احكي.exe
-echo اضغط أي زر للمتابعة...
+echo Created QuickTalk.exe
+echo Press any key to continue...
 pause >nul

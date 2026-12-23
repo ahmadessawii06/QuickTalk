@@ -1,7 +1,5 @@
 # Local build output (the published build lives in release/)
 /QuickTalk.exe
-/quicktalk.exe
-/احكي.exe
 
 # Editors and OS files
 .vscode/
