@@ -1,4 +1,4 @@
 *.go text eol=lf
-*.bat text eol=crlf
+*.bat text eol=crlf linguist-detectable=false
 *.exe binary
 *.png binary
