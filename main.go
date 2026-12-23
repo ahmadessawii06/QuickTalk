@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
 	"syscall"
 	"unicode/utf8"
@@ -91,7 +90,7 @@ const mouseToggleMessage = 0x8002
 var activeID uintptr = 1
 var activeMod, activeVK uintptr
 var settingsButton, settingsWindow, instance uintptr
-var widthEdit, heightEdit, fontEdit, shortcutEdit, shortcutOld uintptr
+var fontEdit, shortcutEdit, shortcutOld uintptr
 var pendingMod, pendingVK uintptr
 var uiFont uintptr
 var cfg = defaults()
@@ -485,15 +484,8 @@ func main() {
 		if int32(r) <= 0 {
 			break
 		}
-		if settingsWindow != 0 && event.H != shortcutEdit && event.M == 0x100 {
-			if event.W == 27 {
-				closeSettings()
-				continue
-			}
-			if event.W == 13 && (event.H == widthEdit || event.H == heightEdit || event.H == fontEdit) {
-				U("SendMessageW", settingsWindow, 0x111, 1, 0)
-				continue
-			}
+		if settingsWindow != 0 && event.M == 0x100 && settingsKey(event.H, event.W) {
+			continue
 		}
 		if settingsWindow != 0 && !(event.H == shortcutEdit && (event.M == 0x100 || event.M == 0x101 || event.M == 0x104 || event.M == 0x105 || event.M == 0x102 || event.M == 0x106)) && U("IsDialogMessageW", settingsWindow, P(unsafe.Pointer(&event))) != 0 {
 			continue
@@ -760,214 +752,13 @@ func registerShortcut(mod, vk uintptr) bool {
 	return true
 }
 func child(parent uintptr, class, label string, style uintptr, x, y, w, ht int, id uintptr) uintptr {
-	var exStyle uintptr
-	if class == "STATIC" {
-		style |= 0x2     // SS_RIGHT
-		exStyle = 0x2000 // WS_EX_RTLREADING
-	}
-	v := U("CreateWindowExW", exStyle, S(class), S(label), 0x40000000|0x10000000|style, uintptr(px(x)), uintptr(px(y)), uintptr(px(w)), uintptr(px(ht)), parent, id, instance, 0)
+	v := U("CreateWindowExW", 0, S(class), S(label), 0x40000000|0x10000000|style, uintptr(px(x)), uintptr(px(y)), uintptr(px(w)), uintptr(px(ht)), parent, id, instance, 0)
 	if v != 0 && uiFont != 0 {
 		U("SendMessageW", v, 0x30, uiFont, 1)
 	}
 	return v
 }
-func putNumber(ctrl uintptr, n int) { U("SetWindowTextW", ctrl, S(strconv.Itoa(n))) }
-func readNumber(ctrl uintptr) int {
-	var buf [32]uint16
-	U("GetWindowTextW", ctrl, P(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
-	n, _ := strconv.Atoi(syscall.UTF16ToString(buf[:]))
-	return n
-}
-func fillSettings(c config) {
-	putNumber(widthEdit, c.Width)
-	putNumber(heightEdit, c.Height)
-	putNumber(fontEdit, c.Font)
-	setPending(c.Mod, c.VK)
-	pendingHidden, pendingPin = c.StartHidden, c.Pinned
-	U("InvalidateRect", startButton, 0, 1)
-	U("InvalidateRect", settingsPin, 0, 1)
-}
 
-var startButton, settingsPin uintptr
-var pendingHidden, pendingPin bool
-var settingsClass wc
-var settingsRegistered bool
-
-func openSettings() {
-	if settingsWindow != 0 {
-		U("SetForegroundWindow", settingsWindow)
-		return
-	}
-	if !settingsRegistered {
-		settingsClass = wc{Style: 3, Proc: syscall.NewCallback(settingsProc), Instance: instance, Cursor: U("LoadCursorW", 0, 32512), Bg: bg, Name: S("QuickTalkV4Settings")}
-		settingsClass.Size = uint32(unsafe.Sizeof(settingsClass))
-		if U("RegisterClassExW", P(unsafe.Pointer(&settingsClass))) == 0 {
-			alert(h, "تعذّر فتح الإعدادات.", 0x10)
-			return
-		}
-		settingsRegistered = true
-	}
-	var bounds, work rc
-	U("GetWindowRect", h, P(unsafe.Pointer(&bounds)))
-	U("SystemParametersInfoW", 0x30, 0, P(unsafe.Pointer(&work)), 0)
-	var r = rc{0, 0, int32(px(420)), int32(px(388))}
-	style := uintptr(0x00c80000) // caption and system menu, no resize
-	U("AdjustWindowRectEx", P(unsafe.Pointer(&r)), style, 0, 0x8|0x80|0x10000)
-	w, ht := int(r.R-r.L), int(r.B-r.T)
-	x, y := int(bounds.L)+(ww-w)/2, int(bounds.T)+(hh-ht)/2
-	if x+w > int(work.R) {
-		x = int(work.R) - w
-	}
-	if y+ht > int(work.B) {
-		y = int(work.B) - ht
-	}
-	if x < int(work.L) {
-		x = int(work.L)
-	}
-	if y < int(work.T) {
-		y = int(work.T)
-	}
-	settingsWindow = U("CreateWindowExW", 0x8|0x80|0x10000, settingsClass.Name, S("إعدادات احكي"), style, uintptr(x), uintptr(y), uintptr(w), uintptr(ht), h, 0, instance, 0)
-	if settingsWindow == 0 {
-		alert(h, "تعذّر فتح الإعدادات.", 0x10)
-		return
-	}
-	a := settingsWindow
-	darkCaption(a)
-	child(a, "STATIC", "النافذة والنص", 0, 20, 14, 380, 22, 0)
-	child(a, "STATIC", "عرض النافذة (من 260 إلى 2400)", 0, 126, 47, 270, 23, 0)
-	widthEdit = child(a, "EDIT", "", 0x800000|0x10000|0x2000|1, 20, 44, 96, 25, 201)
-	child(a, "STATIC", "ارتفاع النافذة (من 120 إلى 1600)", 0, 126, 81, 270, 23, 0)
-	heightEdit = child(a, "EDIT", "", 0x800000|0x10000|0x2000|1, 20, 78, 96, 25, 202)
-	child(a, "STATIC", "حجم الخط (من 18 إلى 80)", 0, 126, 115, 270, 23, 0)
-	fontEdit = child(a, "EDIT", "", 0x800000|0x10000|0x2000|1, 20, 112, 96, 25, 203)
-	child(a, "STATIC", "اختصار إظهار وإخفاء النافذة", 0, 20, 157, 376, 22, 0)
-	shortcutEdit = child(a, "EDIT", "", 0x800000|0x10000|0x800|0x80|1, 20, 183, 376, 32, 204)
-	if shortcutEdit == 0 {
-		closeSettings()
-		alert(h, "تعذّر إنشاء خانة الاختصار.", 0x10)
-		return
-	}
-	shortcutOld = U("SetWindowLongPtrW", shortcutEdit, neg(4), syscall.NewCallback(captureProc))
-	if shortcutOld == 0 {
-		closeSettings()
-		alert(h, "تعذّر بدء تسجيل الاختصار.", 0x10)
-		return
-	}
-	hint := "اضغط على الخانة ثم زر من الكيبورد أو الماوس (3/4/5).\r\nبتقدر تضيف Ctrl أو Alt أو Shift أو Win. اضغط حفظ."
-	if !ensureMouseHook() {
-		hint = "تعذّر التقاط أزرار الماوس. اختصارات الكيبورد شغالة."
-	}
-	child(a, "STATIC", hint, 0, 20, 222, 380, 48, 0)
-
-	startButton = child(a, "BUTTON", "ابدأ مخفي", 0x10000|0xb, 226, 275, 170, 30, 210)
-	settingsPin = child(a, "BUTTON", "التثبيت فوق البرامج", 0x10000|0xb, 20, 275, 190, 30, 211)
-	child(a, "STATIC", "نسخ: Ctrl+Shift+C  |  مسح: Ctrl+L  |  خروج: Ctrl+Q", 0, 20, 310, 380, 23, 0)
-	child(a, "BUTTON", "الافتراضي", 0x10000|0xb, 301, 338, 95, 32, 209)
-	child(a, "BUTTON", "خروج", 0x10000|0xb, 235, 338, 58, 32, 212)
-	child(a, "BUTTON", "إلغاء", 0x10000|0xb, 131, 338, 95, 32, 2)
-	child(a, "BUTTON", "حفظ", 0x10000|0xb, 20, 338, 95, 32, 1)
-	v := cfg
-	if hot {
-		v.Mod = activeMod
-		v.VK = activeVK
-	}
-	fillSettings(v)
-	U("EnableWindow", h, 0)
-	U("ShowWindow", a, 5)
-	U("SetForegroundWindow", a)
-	U("SetFocus", widthEdit)
-}
-func closeSettings() {
-	if settingsWindow == 0 {
-		return
-	}
-	a := settingsWindow
-	settingsWindow = 0
-	U("EnableWindow", h, 1)
-	U("DestroyWindow", a)
-	shortcutEdit = 0
-	shortcutOld = 0
-	startButton, settingsPin = 0, 0
-	show()
-}
-func settingsProc(a, m, w, l uintptr) uintptr {
-	switch m {
-	case 0x2b:
-		return drawButton(l)
-	case 0x133: // edit fields
-		G("SetTextColor", w, ink)
-		G("SetBkColor", w, fieldColor)
-		return fieldBrush
-	case 0x138: // static labels and readonly shortcut field
-		if l == shortcutEdit {
-			G("SetTextColor", w, ink)
-			G("SetBkColor", w, fieldColor)
-			return fieldBrush
-		}
-		G("SetTextColor", w, muted)
-		G("SetBkColor", w, surface)
-		return bg
-	case 0x14:
-		var r rc
-		U("GetClientRect", a, P(unsafe.Pointer(&r)))
-		U("FillRect", w, P(unsafe.Pointer(&r)), bg)
-		return 1
-
-	case 0x10:
-		closeSettings()
-		return 0
-	case 0x111:
-		switch w & 0xffff {
-		case 1:
-			c := config{Width: readNumber(widthEdit), Height: readNumber(heightEdit), Font: readNumber(fontEdit)}
-			c.Mod, c.VK = pendingMod, pendingVK
-			c.Pinned, c.StartHidden = pendingPin, pendingHidden
-			if !valid(c) {
-				alert(a, "تأكد من الأحجام المحددة واختار اختصار مدعوم.", 0x30)
-				return 0
-			}
-			if c.Mod == 0 && (c.VK < 0x70 || c.VK > 0x87) && (!hot || c.VK != activeVK || activeMod != 0) {
-				if U("MessageBoxW", a, S("هذا الاختصار ممكن يغيّر وظيفة الزر ببرامج ثانية. بدك تستخدمه؟"), S("احكي"), 0x34|0x100|0x180000) != 6 {
-					return 0
-				}
-			}
-
-			if !registerShortcut(c.Mod, c.VK) {
-				alert(a, "هذا الاختصار غير متاح أو محجوز لويندوز. اختار اختصار ثاني. الاختصار الحالي ما تغيّر.", 0x30)
-				return 0
-			}
-			cfg = c
-			size = c.Font
-			apply()
-			resizeMain()
-			if err := saveConfig(); err != nil {
-				alert(a, "تم تطبيق الإعدادات، لكن تعذّر حفظها.", 0x30)
-			}
-			closeSettings()
-			return 0
-		case 2:
-			closeSettings()
-			return 0
-		case 212:
-			closeSettings()
-			U("DestroyWindow", h)
-			return 0
-		case 210:
-			pendingHidden = !pendingHidden
-			U("InvalidateRect", startButton, 0, 1)
-			return 0
-		case 211:
-			pendingPin = !pendingPin
-			U("InvalidateRect", settingsPin, 0, 1)
-			return 0
-		case 209:
-			fillSettings(defaults())
-			return 0
-		}
-	}
-	return U("DefWindowProcW", a, m, w, l)
-}
 // windowSize fits the configured size to the available screen area.
 func windowSize(availableW, availableH int) (int, int) {
 	w, ht := px(cfg.Width), px(cfg.Height)
@@ -1056,21 +847,7 @@ func drawButton(l uintptr) uintptr {
 	var b [128]uint16
 	U("GetWindowTextW", d.Window, P(unsafe.Pointer(&b[0])), uintptr(len(b)))
 	label := syscall.UTF16ToString(b[:])
-	selected := d.ID == 1 || d.ID == idPin && cfg.Pinned || d.ID == 210 && pendingHidden || d.ID == 211 && pendingPin
-	if d.ID == 210 {
-		if pendingHidden {
-			label = "ابدأ مخفي: نعم"
-		} else {
-			label = "ابدأ مخفي: لا"
-		}
-	}
-	if d.ID == 211 {
-		if pendingPin {
-			label = "التثبيت: مفعّل"
-		} else {
-			label = "التثبيت: متوقف"
-		}
-	}
+	selected := d.ID == idPin && cfg.Pinned
 	U("FillRect", d.DC, P(unsafe.Pointer(&d.Rect)), bg)
 	brush, color := buttonBrush, uintptr(ink)
 	if selected {
@@ -1080,11 +857,7 @@ func drawButton(l uintptr) uintptr {
 		brush, color = edge, fieldColor
 	}
 	rounded(d.DC, d.Rect, brush, px(8))
-	f := uiFont
-	if d.ID >= 101 && d.ID <= 105 {
-		f = smallFont
-	}
-	drawText(d.DC, label, d.Rect, f, color, 0x20025)
+	drawText(d.DC, label, d.Rect, smallFont, color, 0x25)
 	if d.State&0x10 != 0 {
 		r := d.Rect
 		r.L += 3
@@ -1094,14 +867,4 @@ func drawButton(l uintptr) uintptr {
 		U("DrawFocusRect", d.DC, P(unsafe.Pointer(&r)))
 	}
 	return 1
-}
-func darkCaption(a uintptr) {
-	dll := syscall.NewLazyDLL("dwmapi.dll")
-	proc := dll.NewProc("DwmSetWindowAttribute")
-	if proc.Find() == nil {
-		var yes uint32 = 1
-		if result, _, _ := proc.Call(a, 20, P(unsafe.Pointer(&yes)), 4); result != 0 {
-			proc.Call(a, 19, P(unsafe.Pointer(&yes)), 4)
-		}
-	}
 }
