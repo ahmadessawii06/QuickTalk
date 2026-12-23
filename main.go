@@ -415,13 +415,7 @@ func main() {
 		sw = int(U("GetSystemMetrics", 0))
 		sh = int(U("GetSystemMetrics", 1))
 	}
-	ww, hh = px(cfg.Width), px(cfg.Height)
-	if ww > sw-px(30) {
-		ww = sw - px(30)
-	}
-	if hh > sh-px(30) {
-		hh = sh - px(30)
-	}
+	ww, hh = windowSize(sw, sh)
 	h = U("CreateWindowExW", 0x8|0x80, name, S("احكي"), 0x80000000|0x02000000, uintptr(int(work.L)+(sw-ww)/2), uintptr(int(work.T)+(sh-hh)/2), uintptr(ww), uintptr(hh), 0, 0, inst, 0)
 	if h == 0 {
 		return
@@ -511,6 +505,7 @@ func main() {
 type config struct {
 	Width       int     `json:"width"`
 	Height      int     `json:"height"`
+	FullWidth   bool    `json:"full_width"`
 	Font        int     `json:"font_size"`
 	Mod         uintptr `json:"modifiers"`
 	VK          uintptr `json:"virtual_key"`
@@ -971,18 +966,27 @@ func settingsProc(a, m, w, l uintptr) uintptr {
 	}
 	return U("DefWindowProcW", a, m, w, l)
 }
+// windowSize fits the configured size to the available screen area.
+func windowSize(availableW, availableH int) (int, int) {
+	w, ht := px(cfg.Width), px(cfg.Height)
+	if max := availableW - px(30); max > 0 && w > max {
+		w = max
+	}
+	if max := availableH - px(30); max > 0 && ht > max {
+		ht = max
+	}
+	if cfg.FullWidth && availableW > 0 {
+		w = availableW
+	}
+	return w, ht
+}
 func resizeMain() {
 	var r, work rc
 	U("GetWindowRect", h, P(unsafe.Pointer(&r)))
 	U("SystemParametersInfoW", 0x30, 0, P(unsafe.Pointer(&work)), 0)
-	ww, hh = px(cfg.Width), px(cfg.Height)
-	if max := int(work.R-work.L) - px(30); max > 0 && ww > max {
-		ww = max
-	}
-	if max := int(work.B-work.T) - px(30); max > 0 && hh > max {
-		hh = max
-	}
-	x, y := int(r.L), int(r.T)
+	ww, hh = windowSize(int(work.R-work.L), int(work.B-work.T))
+	// Keep the window centered on the same point when its width changes.
+	x, y := (int(r.L)+int(r.R)-ww)/2, int(r.T)
 	if x+ww > int(work.R) {
 		x = int(work.R) - ww
 	}
