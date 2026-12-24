@@ -1,229 +1,171 @@
-<div align="center">
+![QuickTalk: mic off, message on. Big on-screen messages for screen sharing.](docs/images/hero-banner.jpg)
 
-# QuickTalk
+# 💬 QuickTalk
 
-**Say it on screen when your mic is off.**
+![Go](https://img.shields.io/badge/Go-1.21%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge)
+![Win32 API](https://img.shields.io/badge/Win32-Native-1F7A33?style=for-the-badge)
+![Dependencies](https://img.shields.io/badge/Dependencies-None-5B6EE1?style=for-the-badge)
 
-A lightweight Windows overlay for typing large, readable messages while you share your screen.<br>
-Press a key, type, and everyone watching can read it. Press it again, and it's gone.
+> **Mic off. Message on.** 🔇
 
-[![Platform: Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-44cc44?style=flat-square&labelColor=141a15)](#getting-started)
-[![Architecture: x64](https://img.shields.io/badge/Arch-x64-44cc44?style=flat-square&labelColor=141a15)](#getting-started)
-[![Go 1.21 or later](https://img.shields.io/badge/Go-1.21%2B-44cc44?style=flat-square&logo=go&logoColor=white&labelColor=141a15)](go.mod)
-[![No third-party Go modules](https://img.shields.io/badge/Go%20modules-none-44cc44?style=flat-square&labelColor=141a15)](go.mod)
+You're sharing your screen with your mic off because the house is noisy, and you want to say something quick. Press <kbd>F8</kbd>, type it in big text, and everyone watching can read it. Press <kbd>F8</kbd> again and it's gone.
 
-**[Download for Windows](release/QuickTalk.exe)** &nbsp;·&nbsp; [Features](#key-features) &nbsp;·&nbsp; [Shortcuts](#keyboard-shortcuts) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [Build from source](#build-from-source)
+[![Download for Windows](https://img.shields.io/badge/Download-QuickTalk_for_Windows-1F7A33?style=for-the-badge)](https://github.com/ahmadessawii06/QuickTalk/raw/main/release/QuickTalk.exe)
 
-<br>
-
-<img src="docs/screenshots/main.png" alt="QuickTalk overlay showing a large text message on a dark background with a green border" width="800">
-
-</div>
+| 📦&nbsp;App&nbsp;size | 🧩&nbsp;Dependencies | 📐&nbsp;Window&nbsp;sizes | 🔠&nbsp;Text&nbsp;size | 🌐&nbsp;Network&nbsp;requests |
+| :---: | :---: | :---: | :---: | :---: |
+| **~2 MB** | **0** | **4** | **18–80** | **0** |
 
 ---
 
-## Overview
+## ✨ Key Features
 
-You're sharing your screen with friends, your microphone is muted because the house is noisy, and you want to say something quick. Unmuting isn't worth it, and typing in the call's chat means leaving what you're doing.
+- ⚡ **One shortcut**: show or hide QuickTalk from any app.
+- 🖱️ **Keyboard or mouse**: use a key, or the middle or side mouse buttons, with optional modifiers.
+- 📐 **Ready-made sizes**: Default, Medium, Large, or the full width of your screen.
+- 🌐 **Arabic and English**: text direction follows what you type, even in mixed lines.
+- 📌 **Always on top**: keep it above other windows, or turn that off.
+- 💾 **Remembers your setup**: size, text, shortcut, and startup choices are saved.
+- 🔒 **Private**: no network requests, and your message is never written to disk.
 
-QuickTalk puts a small text window on top of your screen instead. Press <kbd>F8</kbd>, type in large text, and press <kbd>F8</kbd> again to carry on. Because the message is on your screen, viewers see it in the stream itself.
+## 🖥️ Inside QuickTalk
 
-It is a native Win32 application written in Go: one executable of about 2 MB, with no installer and no network code. The interface is in English, and the editor supports both left-to-right and right-to-left languages.
+![QuickTalk window with a large text message](docs/screenshots/main.png)
 
-> [!TIP]
-> Share your **entire screen**, not a single application window. QuickTalk is a separate window, so sharing only one app will normally leave it out.
-
-## Key Features
-
-| | Feature | What it does |
-| :---: | --- | --- |
-| ⚡ | **Global toggle** | Shows or hides the overlay from any app with one shortcut. |
-| 🖱️ | **Keyboard or mouse** | The shortcut can be a key or the middle, back, or forward mouse button, with optional <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Shift</kbd>, or <kbd>Win</kbd>. |
-| 🔠 | **Large, adjustable text** | Font sizes from 18 to 80, changed from the keyboard or in Settings. |
-| 🌐 | **Multilingual text** | Direction and alignment follow what you type, including lines that mix English and Arabic. |
-| 📌 | **Always on top** | Pins the overlay above other windows, or lets it behave like a normal one. |
-| 📋 | **Quick text actions** | Copies everything in one step, clears with undo, and counts characters and words as you type. |
-| 📐 | **Ready-made sizes** | Switches between Default, Medium, Large, and Full width in one click. |
-| 🎛️ | **Saved preferences** | Remembers window size, font size, shortcut, pinning, and whether to start hidden. |
-| 🔒 | **Local by design** | Makes no network requests and never writes your message to disk. |
-
-## Application Preview
-
-<div align="center">
-
-<img src="docs/screenshots/settings.png" alt="QuickTalk settings window with four size presets, a text size field, a shortcut box, and on/off switches" width="460">
-
-<sub><b>Settings.</b> Size presets, text size, shortcut, startup behavior, and pinning.</sub>
-
-</div>
-
-## Getting Started
-
-**You need:** 64-bit Windows 10 or 11.
-
-1. Download [`QuickTalk.exe`](release/QuickTalk.exe) from the [`release`](release) folder.
-2. Run it. There is nothing to install.
-3. Type your message, then press <kbd>F8</kbd> to hide or show the window.
-
-> [!NOTE]
-> The executable is not code-signed, so Windows may show a warning the first time you run it. You can also [build it yourself](#build-from-source).
-
-QuickTalk has no taskbar button. When it's hidden, use your shortcut to bring it back. To exit completely, press <kbd>Ctrl</kbd> + <kbd>Q</kbd> inside the window.
-
-### Interface guide
-
-| Button | Action |
+| Button | What it does |
 | --- | --- |
-| **Copy** | Copies all text |
-| **Clear** | Clears the text; can be undone |
-| **Pin** | Toggles always-on-top; green means on |
-| **Hide** | Hides the window and keeps the text |
-| **Settings** | Opens the settings window |
+| 📋 **Copy** | Copies all the text. |
+| 🧹 **Clear** | Clears the text. <kbd>Ctrl</kbd> + <kbd>Z</kbd> brings it back. |
+| 📌 **Pin** | Keeps the window on top. Green means on. |
+| 👀 **Hide** | Hides the window and keeps your text. |
+| ⚙️ **Settings** | Opens the settings window. |
 
-Drag the empty area of the header or footer to move the window.
+Drag the empty part of the top or bottom bar to move the window.
 
-## Keyboard Shortcuts
+<details>
+<summary><b>⚙️ See the settings</b></summary>
 
-<kbd>F8</kbd> works from any application. The rest work while you're typing in QuickTalk.
+![QuickTalk settings: size presets, text size, shortcut, and on/off switches](docs/screenshots/settings.png)
 
-| Shortcut | Action |
+</details>
+
+---
+
+## 🚀 Getting Started
+
+**Requirements:** Windows 10 or 11, 64-bit
+
+### 1️⃣ Download it
+
+Get [`QuickTalk.exe`](https://github.com/ahmadessawii06/QuickTalk/raw/main/release/QuickTalk.exe) and run it. There is nothing to install.
+
+> 🛡️ The app isn't code-signed, so Windows may show a warning the first time.
+
+### 2️⃣ Share your entire screen
+
+QuickTalk is a separate window. If you share only one app, viewers normally won't see it.
+
+### 3️⃣ Press F8 and type
+
+Press <kbd>F8</kbd> again when you're done. QuickTalk has no taskbar button, so this shortcut is also how you bring it back.
+
+## ⌨️ Shortcuts
+
+| Shortcut | What it does |
+| :---: | --- |
+| <kbd>F8</kbd> | ⚡ Show or hide the window (you can change it) |
+| <kbd>Esc</kbd> | 👀 Hide the window |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | 📋 Copy all text |
+| <kbd>Ctrl</kbd> + <kbd>A</kbd> | 📝 Select all text |
+| <kbd>Ctrl</kbd> + <kbd>L</kbd> | 🧹 Clear the text |
+| <kbd>Ctrl</kbd> + <kbd>Z</kbd> | ↩️ Undo |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | 📌 Pin or unpin |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> | 🔍 Bigger or smaller text |
+| <kbd>Ctrl</kbd> + <kbd>,</kbd> | ⚙️ Open Settings |
+| <kbd>Ctrl</kbd> + <kbd>Q</kbd> | 🚪 Quit |
+
+*<kbd>F8</kbd> works from any app. The rest work while you're typing in QuickTalk.*
+
+---
+
+## ⚙️ How It Works
+
+```text
+Shortcut → Windows message loop → Show or hide the window → Type in the Rich Edit box
+```
+
+| Part | How it's done |
 | --- | --- |
-| <kbd>F8</kbd> | Show or hide the window (configurable) |
-| <kbd>Esc</kbd> | Hide the window |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | Copy all text |
-| <kbd>Ctrl</kbd> + <kbd>A</kbd> | Select all text |
-| <kbd>Ctrl</kbd> + <kbd>L</kbd> | Clear the text |
-| <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | Pin or unpin the window |
-| <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> | Increase or decrease the font size |
-| <kbd>Ctrl</kbd> + <kbd>,</kbd> | Open Settings |
-| <kbd>Ctrl</kbd> + <kbd>Q</kbd> | Quit |
+| ⌨️&nbsp;Keyboard&nbsp;shortcut | `RegisterHotKey`. If yours is taken, it tries F8, then F9. |
+| 🖱️&nbsp;Mouse&nbsp;shortcut | A low-level mouse hook that acts only on the middle and side buttons. |
+| 📝&nbsp;Text | The Windows Rich Edit control, which handles Arabic, mixed text, and undo. |
+| 🎨&nbsp;Drawing | GDI, plus GDI+ for the smooth corners in Settings. |
+| 💾&nbsp;Settings | A small JSON file in `%AppData%\QuickTalk`. |
 
-## Configuration
+🧠 There is no UI framework. Go calls the Windows DLLs directly: [`main.go`](main.go) · [`settings.go`](settings.go)
 
-Change preferences in the Settings window. They are stored in `%AppData%\QuickTalk\settings.json`; no environment variables are used.
+<details>
+<summary><b>🔧 Edit the settings file</b></summary>
 
-Settings offers four window sizes:
-
-| Size | Dimensions at 100% scaling |
-| --- | --- |
-| **Default** | 660 × 230 |
-| **Medium** | 860 × 280 |
-| **Large** | 1100 × 360 |
-| **Full width** | Width of the primary display × 230 |
-
-For any other size, quit the app and edit `width` and `height` in the file.
+Quit QuickTalk first, then edit `%AppData%\QuickTalk\settings.json`. If a value is invalid, the app starts with the defaults.
 
 | Key | Default | Accepted values |
 | --- | :---: | --- |
-| `width` | `660` | 260–2400, in pixels at 100% scaling |
-| `height` | `230` | 120–1600, in pixels at 100% scaling |
-| `full_width` | `false` | `true` spans the primary display and ignores `width` |
+| `width` | `660` | 260–2400 pixels at 100% scaling |
+| `height` | `230` | 120–1600 pixels at 100% scaling |
+| `full_width` | `false` | `true` uses the full screen width and ignores `width` |
 | `font_size` | `34` | 18–80 |
 | `modifiers` | `0` | Sum of Alt `1`, Ctrl `2`, Shift `4`, Win `8` |
-| `virtual_key` | `119` (F8) | A supported [Windows virtual-key code](https://learn.microsoft.com/windows/win32/inputdev/virtual-key-codes), in decimal |
+| `virtual_key` | `119` (F8) | A supported [Windows key code](https://learn.microsoft.com/windows/win32/inputdev/virtual-key-codes), in decimal |
 | `always_on_top` | `true` | `true` or `false` |
 | `start_hidden` | `false` | `true` or `false` |
 
-If the file is missing or contains an invalid value, QuickTalk starts with the defaults. To reset everything, quit the app and delete the file.
+</details>
 
-## Tech Stack
+## 🛠️ Build It Yourself
 
-| Layer | Technology |
-| --- | --- |
-| **Language** | Go 1.21+, standard library only, built without cgo |
-| **Windowing and input** | Win32 API through `user32.dll` and `kernel32.dll` |
-| **Drawing** | GDI (`gdi32.dll`) and GDI+ (`gdiplus.dll`), with a dark title bar through `dwmapi.dll` |
-| **Text editing** | Windows Rich Edit (`Msftedit.dll`) in plain-text mode |
-| **Storage** | A local JSON file |
-
-## Architecture
-
-QuickTalk runs as a single process with one Windows message loop. It calls system DLLs directly through Go's `syscall` package, so there is no UI framework, browser runtime, or background service.
-
-```mermaid
-flowchart LR
-    KB["Keyboard shortcut"] -->|RegisterHotKey| LOOP["Windows message loop"]
-    MS["Mouse button"] -->|Low-level mouse hook| LOOP
-    LOOP --> MAIN["Overlay window"]
-    LOOP --> SET["Settings window"]
-    MAIN --> EDIT["Rich Edit control"]
-    MAIN --> GDI["GDI and GDI+ drawing"]
-    MAIN <--> CFG[("settings.json")]
-    SET --> CFG
-```
-
-### How it works
-
-1. **Startup.** A named mutex prevents a second copy from running. QuickTalk then loads the settings, reads the display scale, and creates the overlay in the center of the primary display's work area.
-2. **Shortcut registration.** Keyboard shortcuts use `RegisterHotKey`. If the saved one is unavailable, QuickTalk tries <kbd>F8</kbd>, then <kbd>F9</kbd>. If neither works, the window stays visible so you can't lose access to it.
-3. **Showing and hiding.** The shortcut changes the window's visibility and moves focus to the editor. The text stays in memory until you clear it or quit.
-4. **Saving settings.** Values are validated and the new shortcut is registered before anything is saved. If registration fails, the current shortcut stays active.
-
-### Design decisions
-
-- **A separate path for mouse buttons.** `RegisterHotKey` doesn't cover them, so QuickTalk uses a `WH_MOUSE_LL` hook. It is installed only when a mouse shortcut is active or Settings is opened, then stays until exit. It acts only on the middle and side buttons.
-- **Rich Edit for bidirectional text.** Windows handles Arabic shaping, mixed-direction layout, and multi-level undo, so the app doesn't need its own text engine.
-- **Message text stays out of storage.** Only preferences are saved. Text leaves the window only when you copy it to the clipboard.
-
-## Build from Source
-
-**You need:** Windows, [Git](https://git-scm.com/), and [Go 1.21 or later](https://go.dev/dl/).
-
-```bat
-git clone https://github.com/ahmadessawii06/QuickTalk.git
-cd QuickTalk
-build.bat
-```
-
-In PowerShell, run the script as `.\build.bat`. It creates `QuickTalk.exe` in the project root, targeting 64-bit Windows, and waits for a key press when it finishes.
-
-To build without the script, run this in PowerShell:
+**Requirements:** Windows · Git · [Go 1.21+](https://go.dev/dl/)
 
 ```powershell
-$env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
-go build -trimpath -ldflags "-s -w -H windowsgui" -o QuickTalk.exe .
+git clone https://github.com/ahmadessawii06/QuickTalk.git
+cd QuickTalk
+.\build.bat
 ```
 
-`build.bat` is the project's only script. There is currently no automated test suite.
+🎉 `QuickTalk.exe` appears in the project folder.
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 QuickTalk/
-├── main.go              Overlay window, editor, shortcuts, and saved preferences
-├── settings.go          Settings window and its anti-aliased drawing
-├── go.mod               Go module definition
-├── build.bat            Windows build script
-├── docs/
-│   └── screenshots/     Images used in this README
-└── release/
-    └── QuickTalk.exe    Prebuilt 64-bit Windows executable
+├── main.go         # Main window, editor and shortcuts
+├── settings.go     # Settings window
+├── build.bat       # One-step build
+├── go.mod          # Go module
+├── release/        # Ready-to-run QuickTalk.exe
+└── docs/           # Banner and screenshots
 ```
 
-## Future Improvements
+## ⚠️ Limitations
 
-These are suggestions, not committed plans:
+- Windows only, and the interface is in English.
+- One QuickTalk window can run at a time.
+- Your text is lost when you quit, because it is never saved.
+- There are no automated tests yet.
 
-- A system tray icon for restoring and quitting the app
-- Automated tests for settings validation and shortcut handling
-- A CI workflow that builds and publishes signed releases
+---
 
-## Contributing
-
-Bug reports and focused pull requests are welcome.
-
-1. For larger changes, open an [issue](https://github.com/ahmadessawii06/QuickTalk/issues) first to discuss the approach.
-2. Create a branch and format your code with `gofmt`.
-3. Build with `build.bat`, then check the overlay, Settings, and both keyboard and mouse shortcuts.
-4. Open a pull request describing the change. Include a screenshot if it affects the interface.
-
-For bugs, include your Windows version, display scale, and the shortcut you were using.
-
-## License
-
-This repository doesn't currently include a license. Until one is added, no permission to reuse or redistribute the code is granted beyond what GitHub's terms allow.
-
-## Author
+## 👤 Developer
 
 Built by **Ahmad Essawii** · [@ahmadessawii06](https://github.com/ahmadessawii06)
+
+## 🌱 Help QuickTalk Grow
+
+Found QuickTalk useful? A ⭐ helps others discover it.
+
+- ⭐ [Star the repo](https://github.com/ahmadessawii06/QuickTalk)
+- 🐛 [Report a bug or suggest a feature](https://github.com/ahmadessawii06/QuickTalk/issues)
+- 🔧 [Open a pull request](https://github.com/ahmadessawii06/QuickTalk/pulls)
+
+**Press a key. Say it big. Carry on.**
